@@ -46,7 +46,7 @@ export function OneTrustTest() {
   const loadConsentManager = useCallback( async () => {
  try {
       
-      await OTPublishersNativeSDK.startSDK('cdn.cookielaw.org', '019855d7-4c54-79d9-a53c-52fb899ed098-test', 'en', { sdkVersion: '202507.1.1' }, false)
+      await OTPublishersNativeSDK.startSDK('cdn.cookielaw.org', '', 'en', { sdkVersion: '202507.1.1' }, false)
         .then(response => {
           const responseObject = response as { status: string; responseString: object };
           console.info(`Download status is ${responseObject.status}.`);
