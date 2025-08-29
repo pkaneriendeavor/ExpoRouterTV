@@ -1,12 +1,13 @@
 diff --git a/node_modules/react-native-onetrust-cmp/iOS/OneTrustConsentBroadcast.swift b/node_modules/react-native-onetrust-cmp/iOS/OneTrustConsentBroadcast.swift
-index 0f2ae4b..34d7cf4 100644
+index 2d395f7..a86c7cf 100644
 --- a/node_modules/react-native-onetrust-cmp/iOS/OneTrustConsentBroadcast.swift
 +++ b/node_modules/react-native-onetrust-cmp/iOS/OneTrustConsentBroadcast.swift
-@@ -41,7 +41,7 @@ class OneTrustConsentBroadcast:RCTEventEmitter{
+@@ -41,7 +41,8 @@ class OneTrustConsentBroadcast:RCTEventEmitter{
    @objc func consentChanged(_ notification:Notification){
      print("Consent Changed!")
      let consentCategory = notification.name.rawValue
--    let consentStatus = notification.object as! Int
+-    let consentStatus = notification.object as? Int
++    // let consentStatus = notification.object as? Int
 +    let consentStatus = notification.object
      sendEvent(withName: consentCategory, body: consentStatus)
    }

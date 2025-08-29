@@ -7550,10 +7550,10 @@ react-native-is-edge-to-edge@^1.1.6:
   resolved "https://registry.yarnpkg.com/react-native-is-edge-to-edge/-/react-native-is-edge-to-edge-1.1.6.tgz#69ec13f70d76e9245e275eed4140d0873a78f902"
   integrity sha512-1pHnFTlBahins6UAajXUqeCOHew9l9C2C8tErnpGC3IyLJzvxD+TpYAixnCbrVS52f7+NvMttbiSI290XfwN0w==
 
-react-native-onetrust-cmp@202411.2.0:
-  version "202411.2.0"
-  resolved "https://registry.yarnpkg.com/react-native-onetrust-cmp/-/react-native-onetrust-cmp-202411.2.0.tgz#411db7fe27592741c7a53161a8f6f7f0f30c04d9"
-  integrity sha512-cqP7VNoKNw+OdFhlB1SB2NVg3JOngc9kdYLaBLZIvQOS+yiXhxIoTxpT8n9eQ9fRBY3LelcXQMSDjQp7QKdKeQ==
+react-native-onetrust-cmp@202508.1.0:
+  version "202508.1.0"
+  resolved "https://registry.yarnpkg.com/react-native-onetrust-cmp/-/react-native-onetrust-cmp-202508.1.0.tgz#916c15220a256e1fa96b97735f49172cf9bdae50"
+  integrity sha512-//TVA4+TU053mFm6ZK11RK82BwaNllHDfc6p60pDM/AmdPTy/+BvxzPdVnDytTmqm5oWPahj+nz7dZ3XVv4wow==
 
 react-native-reanimated@3.16.7:
   version "3.16.7"
