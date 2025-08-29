@@ -13,43 +13,65 @@ import {
   FlatList,
   ScrollView,
 } from 'react-native';
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { scale } from 'react-native-size-matters';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { useThemeColor } from '@/hooks/useThemeColor';
+import OTPublishersNativeSDK from 'react-native-onetrust-cmp';
 
-export function EventHandlingDemo() {
+export enum EventKeys {
+  GENERIC_OR_EVENT = 'OTConsentUpdated',
+}
+
+export function OneTrustTest() {
   const [remoteEventLog, setRemoteEventLog] = useState<string[]>([]);
   const [pressableEventLog, setPressableEventLog] = useState<string[]>([]);
-
-  const logWithAppendedEntry = (log: string[], entry: string) => {
-    const limit = 50;
-    const newEventLog = log.slice(log.length === limit ? 1 : 0, limit);
-    newEventLog.push(entry);
-    return newEventLog;
-  };
-
-  const updatePressableLog = (entry: string) => {
-    setPressableEventLog((log) => logWithAppendedEntry(log, entry));
-  };
-
-  useTVEventHandler((event) => {
-    const { eventType, eventKeyAction } = event;
-    if (eventType !== 'focus' && eventType !== 'blur') {
-      setRemoteEventLog((log) =>
-        logWithAppendedEntry(
-          log,
-          `type=${eventType}, action=${
-            eventKeyAction !== undefined ? eventKeyAction : ''
-          }`,
-        ),
-      );
-    }
-  });
+  const hasSetupOneTrust = useRef<boolean>(false);
 
   const styles = useDemoStyles();
+
+  const onConsentValueChange = useCallback(async (evt?: string): Promise<void> => {
+      console.log({evt})
+  }, []);
+
+  const attachListeners = useCallback(() => {
+    OTPublishersNativeSDK?.setBroadcastAllowedValues(['OTConsentUpdated']);
+    // OTPublishersNativeSDK?.listenForConsentChanges('NBAmt', () => console.log('consent value changed'));
+    // Listen for any changes in the consents so we can hold the app setup process until the user accepts
+    OTPublishersNativeSDK?.listenForConsentChanges('OTConsentUpdated', () => console.log('consent changed'));
+  }, []);
+
+  const loadConsentManager = useCallback( async () => {
+ try {
+      
+      await OTPublishersNativeSDK.startSDK('cdn.cookielaw.org', '', 'en', { sdkVersion: '202407.2.0' }, false)
+        .then(response => {
+          const responseObject = response as { status: string; responseString: object };
+          console.info(`Download status is ${responseObject.status}.`);
+          // get full JSON object from responseObject.responseString
+        })
+        .catch(error => {
+          console.error(`OneTrust download failed with error ${error}`);
+        });
+        hasSetupOneTrust.current = true;
+        attachListeners();
+    } catch (e) {
+      // eslint-disable-next-line no-console
+      console.log('ERROR >>> ', e);
+    }
+  }, []);
+
+  useEffect(() => { 
+    if (!hasSetupOneTrust.current) {
+      loadConsentManager();
+    }
+  }, []);
+
+  const openOneTrust = useCallback(() => {
+    OTPublishersNativeSDK.showPreferenceCenterUI({});
+  }, []);
 
   return (
     <TVFocusGuideView>
@@ -86,28 +108,12 @@ export function EventHandlingDemo() {
         </ThemedView>
         <ThemedView
           style={styles.buttonsContainer}
-          onFocus={(event: any) => {
-            updatePressableLog(`Bubbled focus event from ${event.title}`);
-          }}
-          onBlur={(event: any) => {
-            updatePressableLog(`Bubbled blur event from ${event.title}`);
-          }}
         >
           <ThemedText>View receives bubbled focus/blur events</ThemedText>
-          <PressableButton title="Pressable 1" log={updatePressableLog} />
-          <PressableButton title="Pressable 2" log={updatePressableLog} />
           <PressableButton
-            title="Pressable 3 no bubbling"
-            log={updatePressableLog}
+            title="Open OneTrust Panel"
+            onPress={openOneTrust}
             disableFocusAndBlurEventBubbling
-          />
-          <TouchableOpacityButton
-            title="TouchableOpacity"
-            log={updatePressableLog}
-          />
-          <TouchableHighlightButton
-            title="TouchableHighlight"
-            log={updatePressableLog}
           />
         </ThemedView>
       </ThemedView>
@@ -119,7 +125,6 @@ type ButtonEvent = (FocusEvent | BlurEvent) & { title?: string };
 
 type ButtonProps = {
   title: string;
-  log: (entry: string) => void;
   disableFocusAndBlurEventBubbling?: boolean;
 };
 
@@ -129,7 +134,6 @@ const handleFocusOrBlur = (
   type: string,
 ) => {
   event.title = props.title; // Attach info to the event before it bubbles up
-  props.log(`${props.title} ${type}`); // Log the event
   if (props.disableFocusAndBlurEventBubbling) {
     event.stopPropagation();
   }
@@ -142,10 +146,6 @@ const PressableButton = (props: PressableProps & ButtonProps) => {
     <Pressable
       onFocus={(event) => handleFocusOrBlur(event, props, 'focus')}
       onBlur={(event) => handleFocusOrBlur(event, props, 'blur')}
-      onPress={() => props.log(`${props.title} press`)}
-      onPressIn={() => props.log(`${props.title} pressIn`)}
-      onPressOut={() => props.log(`${props.title} pressOut`)}
-      onLongPress={() => props.log(`${props.title} longPress`)}
       style={({ pressed, focused }) =>
         pressed || focused ? styles.pressableFocused : styles.pressable
       }
@@ -163,76 +163,6 @@ const PressableButton = (props: PressableProps & ButtonProps) => {
         );
       }}
     </Pressable>
-  );
-};
-
-const TouchableOpacityButton = (props: ButtonProps) => {
-  const styles = useDemoStyles();
-  const [focused, setFocused] = useState(false);
-  const [pressed, setPressed] = useState(false);
-
-  return (
-    <TouchableOpacity
-      activeOpacity={0.6}
-      style={styles.pressable}
-      onFocus={(event) => {
-        handleFocusOrBlur(event, props, 'focus');
-        setFocused(true);
-      }}
-      onBlur={(event) => {
-        handleFocusOrBlur(event, props, 'blur');
-        setFocused(false);
-      }}
-      onPress={() => props.log(`${props.title} press`)}
-      onPressIn={() => {
-        props.log(`${props.title} pressIn`);
-        setPressed(true);
-      }}
-      onPressOut={() => {
-        props.log(`${props.title} pressOut`);
-        setPressed(false);
-      }}
-      onLongPress={() => props.log(`${props.title} longPress`)}
-    >
-      <Text style={styles.pressableText}>{`${props.title}${
-        pressed ? ' pressed' : focused ? ' focused' : ''
-      }`}</Text>
-    </TouchableOpacity>
-  );
-};
-
-const TouchableHighlightButton = (props: ButtonProps) => {
-  const styles = useDemoStyles();
-  const underlayColor = useThemeColor({}, 'tint');
-  const [focused, setFocused] = useState(false);
-  const [pressed, setPressed] = useState(false);
-  return (
-    <TouchableHighlight
-      style={styles.pressable}
-      underlayColor={underlayColor}
-      onFocus={(event) => {
-        handleFocusOrBlur(event, props, 'focus');
-        setFocused(true);
-      }}
-      onBlur={(event) => {
-        handleFocusOrBlur(event, props, 'blur');
-        setFocused(false);
-      }}
-      onPress={() => props.log(`${props.title} press`)}
-      onPressIn={() => {
-        props.log(`${props.title} pressIn`);
-        setPressed(true);
-      }}
-      onPressOut={() => {
-        props.log(`${props.title} pressOut`);
-        setPressed(false);
-      }}
-      onLongPress={() => props.log(`${props.title} longPress`)}
-    >
-      <Text style={styles.pressableText}>{`${props.title}${
-        pressed ? ' pressed' : focused ? ' focused' : ''
-      }`}</Text>
-    </TouchableHighlight>
   );
 };
 

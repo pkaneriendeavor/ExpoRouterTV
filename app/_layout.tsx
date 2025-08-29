@@ -6,8 +6,9 @@ import {
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { scale } from 'react-native-size-matters';
+import OTPublishersNativeSDK from 'react-native-onetrust-cmp';
 
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { TVEventControl } from 'react-native';
@@ -31,6 +32,8 @@ export default function RootLayout() {
   if (!loaded) {
     return null;
   }
+
+
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
